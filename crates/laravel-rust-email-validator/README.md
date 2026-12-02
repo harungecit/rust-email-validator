@@ -180,6 +180,21 @@ async fn flags_disposable_addresses(app: laravel::Application) {
 }
 ```
 
+## Links
+
+- **crates.io:** [laravel-rust-email-validator](https://crates.io/crates/laravel-rust-email-validator)
+- **API docs:** [docs.rs/laravel-rust-email-validator](https://docs.rs/laravel-rust-email-validator):
+  [`rules`](https://docs.rs/laravel-rust-email-validator/latest/laravel_rust_email_validator/rules/index.html),
+  [`EmailValidatorConfig`](https://docs.rs/laravel-rust-email-validator/latest/laravel_rust_email_validator/struct.EmailValidatorConfig.html),
+  [`EmailValidatorServiceProvider`](https://docs.rs/laravel-rust-email-validator/latest/laravel_rust_email_validator/struct.EmailValidatorServiceProvider.html),
+  [`commands`](https://docs.rs/laravel-rust-email-validator/latest/laravel_rust_email_validator/commands/index.html)
+- **Core crate:** [emailvalidator](https://crates.io/crates/emailvalidator) ([docs](https://docs.rs/emailvalidator)),
+  for checks outside Laravel and the full configuration
+- **Laravel for Rust:** [laravel.com/rust](https://laravel.com/rust)
+- **Source and issues:** [https://github.com/harungecit/rust-email-validator](https://github.com/harungecit/rust-email-validator)
+- **PHP / Laravel version:** [php-email-validator](https://github.com/harungecit/php-email-validator)
+  ([Packagist](https://packagist.org/packages/harungecit/php-email-validator))
+
 ## License
 
 MIT

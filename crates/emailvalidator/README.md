@@ -159,6 +159,20 @@ async dependencies.
   `EMAILVALIDATOR_DATA_DIR` at build time to embed your own `blocklist.conf` and
   `allowlist.conf`.
 
+## Links
+
+- **crates.io:** [emailvalidator](https://crates.io/crates/emailvalidator)
+- **API docs:** [docs.rs/emailvalidator](https://docs.rs/emailvalidator):
+  [`EmailValidator`](https://docs.rs/emailvalidator/latest/emailvalidator/struct.EmailValidator.html),
+  [`Config`](https://docs.rs/emailvalidator/latest/emailvalidator/struct.Config.html),
+  [`integrations`](https://docs.rs/emailvalidator/latest/emailvalidator/integrations/index.html),
+  [`sync`](https://docs.rs/emailvalidator/latest/emailvalidator/sync/index.html)
+- **Laravel for Rust:** [laravel-rust-email-validator](https://crates.io/crates/laravel-rust-email-validator)
+  ([docs](https://docs.rs/laravel-rust-email-validator))
+- **Source and issues:** [https://github.com/harungecit/rust-email-validator](https://github.com/harungecit/rust-email-validator)
+- **PHP / Laravel version:** [php-email-validator](https://github.com/harungecit/php-email-validator)
+  ([Packagist](https://packagist.org/packages/harungecit/php-email-validator))
+
 ## License
 
 MIT

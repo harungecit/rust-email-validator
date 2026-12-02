@@ -1,7 +1,7 @@
 [package]
 name = "emailvalidator"
 description = "Email validation and disposable email detection: 148,000+ disposable domains (updated daily, false-positive filtered), MX/DNS, RFC & spoof checks, role-based and typo detection, SMTP verification. Rust port of harungecit/php-email-validator."
-version = "0.1.0"
+version = "0.1.1"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -12,7 +12,7 @@ readme = "README.md"
 keywords = ["email", "validation", "disposable", "mx", "temporary-email"]
 categories = ["email", "parser-implementations", "web-programming"]
 build = "build.rs"
-include = ["src/**/*", "tests/**/*", "build.rs", "data/blocklist.conf", "data/allowlist.conf", "data/metadata.json", "README.md", "LICENSE"]
+include = ["src/**/*", "tests/**/*", "build.rs", "data/blocklist.conf", "data/allowlist.conf", "data/metadata.json", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
 
 [features]
 default = ["dns", "idna", "spoof"]

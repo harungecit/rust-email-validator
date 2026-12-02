@@ -832,7 +832,7 @@ checksum = "5ab6bbd053d3cdc62ba3de82aae11530a97bbd5b3a572fbdbcd0f0e545e3ff21"
 
 [[package]]
 name = "emailvalidator"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "garde",
  "hickory-resolver",
@@ -1962,7 +1962,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-rust-email-validator"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "emailvalidator",
  "laravel-rust",

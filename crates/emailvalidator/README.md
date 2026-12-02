@@ -175,4 +175,12 @@ async dependencies.
 
 ## License
 
-MIT
+Copyright (c) 2026 [Harun Geçit](https://github.com/harungecit).
+
+Licensed under either of the
+[Apache License, Version 2.0](https://github.com/harungecit/rust-email-validator/blob/main/LICENSE-APACHE)
+or the [MIT license](https://github.com/harungecit/rust-email-validator/blob/main/LICENSE-MIT),
+at your option. You are free to use it in open-source and commercial projects, and to fork,
+modify and redistribute it. Forks and modified versions must keep the copyright notice and
+the [NOTICE](https://github.com/harungecit/rust-email-validator/blob/main/NOTICE) file that
+credits the original author.

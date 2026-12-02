@@ -1,0 +1,19 @@
+rust-email-validator
+Copyright (c) 2026 Harun Geçit (https://github.com/harungecit)
+
+This product includes software developed by Harun Geçit:
+  https://github.com/harungecit/rust-email-validator
+  (crates: emailvalidator, laravel-rust-email-validator)
+
+It is a Rust port of php-email-validator, also by Harun Geçit:
+  https://github.com/harungecit/php-email-validator
+
+Licensed under either of the Apache License, Version 2.0 (LICENSE-APACHE) or the
+MIT license (LICENSE-MIT), at your option.
+
+Forks, modified versions and redistributions must keep the copyright notices
+above and include this NOTICE file (or its attribution notices), as both
+licenses require. You may add your own notices for your changes alongside it.
+
+The bundled disposable domain lists (crates/emailvalidator/data) are compiled
+from third-party sources, listed in data/metadata.json, under their own terms.

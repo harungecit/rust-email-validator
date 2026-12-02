@@ -124,7 +124,7 @@ jobs:
             exit 0
           fi
 
-          if ! git diff --quiet "$latest" HEAD -- crates/emailvalidator ":(exclude)$DATA" ":(exclude)crates/emailvalidator/README.md"; then
+          if ! git diff --quiet "$latest" HEAD -- crates/emailvalidator ":(exclude)$DATA" ":(exclude)crates/emailvalidator/README.md" ":(exclude)crates/emailvalidator/LICENSE-*" ":(exclude)crates/emailvalidator/NOTICE"; then
             echo "publish=false" >> "$GITHUB_OUTPUT"
             echo "::warning::emailvalidator has unreleased code changes since ${latest}; skipping the automatic data release. Publish a release manually."
             exit 0

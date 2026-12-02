@@ -1,0 +1,32 @@
+[package]
+name = "laravel-rust-email-validator"
+description = "Email validation and disposable email detection for Laravel for Rust: async validation rules (#[validate(NotDisposableEmail)]), a service provider, email-validator:* commands and scheduled list sync. 148,000+ disposable domains."
+version = "0.1.0"
+edition.workspace = true
+# Laravel for Rust requires Rust 1.99.
+rust-version = "1.99"
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+documentation = "https://docs.rs/laravel-rust-email-validator"
+readme = "README.md"
+keywords = ["laravel", "email", "validation", "disposable", "laravel-rust"]
+categories = ["email", "web-programming"]
+
+[features]
+default = []
+## SMTP mailbox verification and catch-all detection (EMAIL_VALIDATOR_CHECK_SMTP / _CATCH_ALL).
+smtp = ["emailvalidator/smtp"]
+
+[dependencies]
+emailvalidator = { version = "0.1.0", path = "../emailvalidator", features = ["dns", "idna", "spoof", "sync", "serde"] }
+laravel-rust = { version = "0.1.4", default-features = false }
+serde = "1"
+serde_json = "1"
+
+[dev-dependencies]
+serde = { version = "1", features = ["derive"] }
+tokio = { version = "1", features = ["rt", "macros"] }
+
+[lints]
+workspace = true

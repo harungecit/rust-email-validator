@@ -1,0 +1,67 @@
+[package]
+name = "emailvalidator"
+description = "Email validation and disposable email detection: 148,000+ disposable domains (updated daily, false-positive filtered), MX/DNS, RFC & spoof checks, role-based and typo detection, SMTP verification. Rust port of harungecit/php-email-validator."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+documentation = "https://docs.rs/emailvalidator"
+readme = "README.md"
+keywords = ["email", "validation", "disposable", "mx", "temporary-email"]
+categories = ["email", "parser-implementations", "web-programming"]
+build = "build.rs"
+include = ["src/**/*", "tests/**/*", "build.rs", "data/blocklist.conf", "data/allowlist.conf", "data/metadata.json", "README.md", "LICENSE"]
+
+[features]
+default = ["dns", "idna", "spoof"]
+## Asynchronous MX / A / AAAA lookups with hickory-resolver (system DNS configuration).
+dns = ["dep:hickory-resolver", "dep:tokio"]
+## SMTP mailbox verification and catch-all detection (needs a DNS resolver for MX hosts).
+smtp = ["dns", "tokio/net", "tokio/io-util", "tokio/time"]
+## Internationalized domain names (UTS #46 / punycode).
+idna = ["dep:idna"]
+## Mixed-script (homograph) and invisible character detection.
+spoof = ["dep:unicode-script"]
+## Download and merge remote blocklists into a local file (runtime list sync).
+sync = ["dep:reqwest", "dep:tokio", "tokio/fs", "tokio/time"]
+## `Serialize` for results and statistics.
+serde = ["dep:serde", "dep:serde_json"]
+## Custom validation functions for the `validator` crate.
+validator = ["dep:validator"]
+## Custom validation functions for the `garde` crate.
+garde = ["dep:garde"]
+## The `email-validator` command-line tool.
+cli = ["serde", "dns", "sync", "dep:tokio", "tokio/rt-multi-thread", "tokio/macros"]
+
+[dependencies]
+hickory-resolver = { version = "0.26", optional = true }
+tokio = { version = "1", optional = true, default-features = false, features = ["rt"] }
+idna = { version = "1.1", optional = true }
+unicode-script = { version = "0.5", optional = true }
+reqwest = { version = "0.13", optional = true, default-features = false, features = ["rustls"] }
+serde = { version = "1", optional = true, features = ["derive"] }
+serde_json = { version = "1", optional = true }
+validator = { version = "0.21", optional = true }
+garde = { version = "0.23", optional = true, default-features = false }
+
+[build-dependencies]
+serde_json = "1"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "time"] }
+validator = { version = "0.21", features = ["derive"] }
+garde = { version = "0.23", default-features = false, features = ["derive"] }
+
+[[bin]]
+name = "email-validator"
+path = "src/bin/email-validator.rs"
+required-features = ["cli"]
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[lints]
+workspace = true

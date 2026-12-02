@@ -1,0 +1,17 @@
+[workspace]
+resolver = "3"
+members = ["crates/emailvalidator", "crates/laravel-rust-email-validator"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.89"
+license = "MIT"
+authors = ["Harun Geçit <info@harungecit.com>"]
+repository = "https://github.com/harungecit/rust-email-validator"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }

@@ -1,0 +1,57 @@
+name: Release
+
+# Publishes a crate to crates.io when its tag is pushed:
+#   emailvalidator-v0.1.0                → emailvalidator
+#   laravel-rust-email-validator-v0.1.0  → laravel-rust-email-validator
+# The tag's version must match the crate's Cargo.toml. Needs the CARGO_REGISTRY_TOKEN secret.
+# (The weekly data releases of update-lists.yml publish on their own; tags pushed by
+# workflows don't trigger this one.)
+
+on:
+  push:
+    tags:
+      - 'emailvalidator-v*'
+      - 'laravel-rust-email-validator-v*'
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Resolve crate and version
+        id: crate
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          crate="${tag%-v*}"
+          version="${tag##*-v}"
+          manifest="crates/${crate}/Cargo.toml"
+          actual=$(grep -m1 '^version = ' "$manifest" | cut -d'"' -f2)
+          if [ "$actual" != "$version" ]; then
+            echo "::error::${manifest} is at ${actual}, the tag says ${version}"; exit 1
+          fi
+          echo "crate=${crate}" >> "$GITHUB_OUTPUT"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      - run: cargo test -p ${{ steps.crate.outputs.crate }} --all-features --locked
+
+      - name: Publish
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: cargo publish -p ${{ steps.crate.outputs.crate }} --locked
+
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --title "${{ steps.crate.outputs.crate }} ${{ steps.crate.outputs.version }}" \
+            --generate-notes --verify-tag

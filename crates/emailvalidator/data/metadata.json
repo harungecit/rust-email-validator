@@ -1,6 +1,6 @@
 {
-    "generated_at": "2026-12-08T14:24:33Z",
-    "total": 149342,
+    "generated_at": "2026-12-09T16:41:38Z",
+    "total": 149353,
     "allowlist": 237,
     "local_additions": 7,
     "sources": {
@@ -15,8 +15,8 @@
             "url": "https://raw.githubusercontent.com/eramitgupta/disposable-email/main/disposable_email.txt",
             "homepage": "https://github.com/eramitgupta/disposable-email",
             "trusted": false,
-            "entries": 149542,
-            "included": 149339
+            "entries": 149553,
+            "included": 149350
         }
     },
     "filtered": {

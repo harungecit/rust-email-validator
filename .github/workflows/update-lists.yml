@@ -5,10 +5,11 @@ name: Update Disposable Domain Lists
 # when they changed and the tests still pass.
 #
 # Weekly (Mondays) or on demand: publishes the accumulated data changes as a patch release
-# of the emailvalidator crate (version bump, tag, crates.io, GitHub release), so
-# `cargo update` delivers them. Needs the CARGO_REGISTRY_TOKEN secret. A release is skipped
-# when emailvalidator has unreleased code changes (README edits ride along with the data
-# release): those need a manual release.
+# of both crates, in lockstep: emailvalidator and laravel-rust-email-validator get the same
+# version, and the Laravel crate requires that emailvalidator release (version bump, tags,
+# crates.io, GitHub releases), so `cargo update` delivers them. Needs the
+# CARGO_REGISTRY_TOKEN secret. A release is skipped when either crate has unreleased code
+# changes (README edits ride along with the data release): those need a manual release.
 
 on:
   schedule:
@@ -32,6 +33,7 @@ env:
   CARGO_TERM_COLOR: always
   SOURCE: https://raw.githubusercontent.com/harungecit/php-email-validator/main/data
   DATA: crates/emailvalidator/data
+  LARAVEL: crates/laravel-rust-email-validator
 
 jobs:
   update-lists:
@@ -106,9 +108,10 @@ jobs:
           FORCE_RELEASE: ${{ inputs.release }}
         run: |
           latest=$(git tag --list 'emailvalidator-v[0-9]*' --sort=-v:refname | head -n 1)
-          if [ -z "$latest" ]; then
+          latest_laravel=$(git tag --list 'laravel-rust-email-validator-v[0-9]*' --sort=-v:refname | head -n 1)
+          if [ -z "$latest" ] || [ -z "$latest_laravel" ]; then
             echo "publish=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::No emailvalidator-v* tag yet; publish the first release manually."
+            echo "::warning::No emailvalidator-v* or laravel-rust-email-validator-v* tag yet; publish the first release manually."
             exit 0
           fi
 
@@ -130,9 +133,18 @@ jobs:
             exit 0
           fi
 
+          if ! git diff --quiet "$latest_laravel" HEAD -- "$LARAVEL" ":(exclude)$LARAVEL/README.md" ":(exclude)$LARAVEL/LICENSE-*" ":(exclude)$LARAVEL/NOTICE"; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::laravel-rust-email-validator has unreleased code changes since ${latest_laravel}; skipping the automatic data release (both crates release together). Publish a release manually."
+            exit 0
+          fi
+
           git show "${latest}:$DATA/blocklist.conf" | sort > previous.txt
           sort "$DATA/blocklist.conf" > current.txt
-          version=$(grep -m1 '^version = ' crates/emailvalidator/Cargo.toml | cut -d'"' -f2)
+          # Lockstep: both crates move to the next patch of the higher of their two versions.
+          ev_version=$(grep -m1 '^version = ' crates/emailvalidator/Cargo.toml | cut -d'"' -f2)
+          laravel_version=$(grep -m1 '^version = ' "$LARAVEL/Cargo.toml" | cut -d'"' -f2)
+          version=$(printf '%s\n' "$ev_version" "$laravel_version" | sort -V | tail -n 1)
           IFS='.' read -r major minor patch <<< "$version"
           next="${major}.${minor}.$((patch + 1))"
 
@@ -140,7 +152,9 @@ jobs:
             echo "publish=true"
             echo "version=${next}"
             echo "tag=emailvalidator-v${next}"
+            echo "laravel_tag=laravel-rust-email-validator-v${next}"
             echo "previous=${latest}"
+            echo "previous_laravel=${latest_laravel}"
             echo "added=$(comm -13 previous.txt current.txt | grep -c . || true)"
             echo "removed=$(comm -23 previous.txt current.txt | grep -c . || true)"
             echo "total=$(grep -c . "$DATA/blocklist.conf")"
@@ -153,18 +167,34 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.release.outputs.version }}
           TAG: ${{ steps.release.outputs.tag }}
+          LARAVEL_TAG: ${{ steps.release.outputs.laravel_tag }}
           PREVIOUS: ${{ steps.release.outputs.previous }}
+          PREVIOUS_LARAVEL: ${{ steps.release.outputs.previous_laravel }}
           ADDED: ${{ steps.release.outputs.added }}
           REMOVED: ${{ steps.release.outputs.removed }}
           TOTAL: ${{ steps.release.outputs.total }}
         run: |
+          # Same version for both crates; the Laravel crate requires the emailvalidator
+          # release that carries the new lists.
           sed -i -E "0,/^version = \".*\"/s//version = \"${VERSION}\"/" crates/emailvalidator/Cargo.toml
-          cargo update -p emailvalidator
+          sed -i -E "0,/^version = \".*\"/s//version = \"${VERSION}\"/" "$LARAVEL/Cargo.toml"
+          sed -i -E "s/^(emailvalidator = \{ version = )\"[^\"]*\"/\1\"${VERSION}\"/" "$LARAVEL/Cargo.toml"
+          for manifest in crates/emailvalidator/Cargo.toml "$LARAVEL/Cargo.toml"; do
+            grep -q "^version = \"${VERSION}\"" "$manifest" || { echo "::error::could not bump ${manifest}"; exit 1; }
+          done
+          grep -q "^emailvalidator = { version = \"${VERSION}\"" "$LARAVEL/Cargo.toml" \
+            || { echo "::error::could not update the emailvalidator requirement in ${LARAVEL}/Cargo.toml"; exit 1; }
+          cargo update -p emailvalidator -p laravel-rust-email-validator
 
+          # Committed locally first (cargo package refuses a dirty tree); pushed after publishing.
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add crates/emailvalidator/Cargo.toml Cargo.lock
-          git commit -m "Release emailvalidator ${VERSION}: disposable blocklist update"
+          git add crates/emailvalidator/Cargo.toml "$LARAVEL/Cargo.toml" Cargo.lock
+          git commit -m "Release ${VERSION}: disposable blocklist update (emailvalidator, laravel-rust-email-validator)"
+
+          # Check both crates as crates.io will build them before publishing anything.
+          cargo test -p laravel-rust-email-validator --all-features
+          cargo package --workspace --locked
 
           cargo publish -p emailvalidator --locked
 
@@ -179,7 +209,25 @@ jobs:
             echo "- Domains removed since ${PREVIOUS}: **${REMOVED}**"
             echo "- Blocklist size: **${TOTAL}** domains"
             echo
-            echo "No code changes. \`cargo update -p emailvalidator\` picks it up."
+            echo "No code changes. \`cargo update -p emailvalidator\` picks it up; laravel-rust-email-validator ${VERSION} is released with it."
             echo "Full diff: https://github.com/${GITHUB_REPOSITORY}/compare/${PREVIOUS}...${TAG}"
           } > release-notes.md
           gh release create "$TAG" --title "emailvalidator ${VERSION}" --notes-file release-notes.md --verify-tag
+
+          cargo publish -p laravel-rust-email-validator --locked
+
+          git tag -a "$LARAVEL_TAG" -m "laravel-rust-email-validator ${VERSION}: disposable blocklist update"
+          git push origin "$LARAVEL_TAG"
+
+          {
+            echo "Automated data release, in lockstep with [emailvalidator ${VERSION}](https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}):"
+            echo "requires \`emailvalidator ${VERSION}\`, which carries the updated disposable domain lists."
+            echo
+            echo "- Domains added since ${PREVIOUS}: **${ADDED}**"
+            echo "- Domains removed since ${PREVIOUS}: **${REMOVED}**"
+            echo "- Blocklist size: **${TOTAL}** domains"
+            echo
+            echo "No code changes. \`cargo update -p laravel-rust-email-validator\` picks it up."
+            echo "Full diff: https://github.com/${GITHUB_REPOSITORY}/compare/${PREVIOUS_LARAVEL}...${LARAVEL_TAG}"
+          } > release-notes-laravel.md
+          gh release create "$LARAVEL_TAG" --title "laravel-rust-email-validator ${VERSION}" --notes-file release-notes-laravel.md --verify-tag

@@ -4,8 +4,8 @@ name: Release
 #   emailvalidator-v0.1.0                → emailvalidator
 #   laravel-rust-email-validator-v0.1.0  → laravel-rust-email-validator
 # The tag's version must match the crate's Cargo.toml. Needs the CARGO_REGISTRY_TOKEN secret.
-# (The weekly data releases of update-lists.yml publish on their own; tags pushed by
-# workflows don't trigger this one.)
+# (The weekly data releases of update-lists.yml publish both crates on their own, with the
+# same version; tags pushed by workflows don't trigger this one.)
 
 on:
   push:

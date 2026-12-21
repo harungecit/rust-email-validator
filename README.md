@@ -189,8 +189,10 @@ cargo run -- email-validator:stats
 [php-email-validator](https://github.com/harungecit/php-email-validator) builds every day
 from several sources, filtered for false positives. The
 [update-lists](.github/workflows/update-lists.yml) workflow copies them here daily. Every
-Monday it publishes a patch release of `emailvalidator` to crates.io when they changed.
-`cargo update -p emailvalidator` picks the release up. For updates between releases without
+Monday it publishes a patch release to crates.io when they changed. `emailvalidator` and
+`laravel-rust-email-validator` are released in lockstep, with the same version, and the
+Laravel crate requires the `emailvalidator` release carrying the new lists. `cargo update`
+picks the release up. For updates between releases without
 a rebuild, use the runtime sync: `ListSynchronizer`, `email-validator sync` or
 `email-validator:sync`.
 

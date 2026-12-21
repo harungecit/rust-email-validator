@@ -1962,7 +1962,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-rust-email-validator"
-version = "0.1.1"
+version = "0.1.4"
 dependencies = [
  "emailvalidator",
  "laravel-rust",
